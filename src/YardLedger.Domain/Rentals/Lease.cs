@@ -32,4 +32,7 @@ public sealed class Lease
     public string PaymentReference { get; }
 
     public bool IsActiveOn(DateOnly date) => date >= StartDate && (EndDate is null || date <= EndDate);
+
+    public bool Overlaps(Lease other) =>
+        StartDate <= (other.EndDate ?? DateOnly.MaxValue) && other.StartDate <= (EndDate ?? DateOnly.MaxValue);
 }
