@@ -2,7 +2,8 @@ namespace YardLedger.Domain.Rentals;
 
 public sealed class Lease
 {
-    public Lease(DateOnly startDate, DateOnly? endDate, long rentCents, long depositCents, string paymentReference)
+    public Lease(Guid unitId, DateOnly startDate, DateOnly? endDate, long rentCents, long depositCents,
+        string paymentReference)
     {
         if (endDate < startDate)
             throw new ArgumentException("A lease cannot end before it starts.", nameof(endDate));
@@ -14,6 +15,7 @@ public sealed class Lease
         if (reference.Length < 3 || !reference.Any(char.IsDigit))
             throw new ArgumentException("A reference needs 3 or more characters, including a number.", nameof(paymentReference));
 
+        UnitId = unitId;
         StartDate = startDate;
         EndDate = endDate;
         RentCents = rentCents;
@@ -22,6 +24,7 @@ public sealed class Lease
     }
 
     public Guid Id { get; } = Guid.NewGuid();
+    public Guid UnitId { get; }
     public DateOnly StartDate { get; }
     public DateOnly? EndDate { get; }
     public long RentCents { get; }

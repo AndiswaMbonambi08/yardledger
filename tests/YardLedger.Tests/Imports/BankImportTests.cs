@@ -28,15 +28,26 @@ public class BankImportTests : IAsyncLifetime
         """;
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17.6").Build();
-    private readonly Lease _room1 = new(new DateOnly(2026, 1, 1), null, 150_000, 0, "ROOM1");
-    private readonly Lease _room10 = new(new DateOnly(2026, 1, 1), null, 80_000, 0, "ROOM10");
+    private readonly Property _property = new("Test yard", "1 Test Street");
+    private readonly Unit _unit1;
+    private readonly Unit _unit10;
+    private readonly Lease _room1;
+    private readonly Lease _room10;
+
+    public BankImportTests()
+    {
+        _unit1 = new Unit(_property.Id, "Room 1");
+        _unit10 = new Unit(_property.Id, "Room 10");
+        _room1 = new Lease(_unit1.Id, new DateOnly(2026, 1, 1), null, 150_000, 0, "ROOM1");
+        _room10 = new Lease(_unit10.Id, new DateOnly(2026, 1, 1), null, 80_000, 0, "ROOM10");
+    }
 
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
         await using var db = CreateDb();
         await db.Database.MigrateAsync();
-        db.Leases.AddRange(_room1, _room10);
+        db.AddRange(_property, _unit1, _unit10, _room1, _room10);
         await db.SaveChangesAsync();
     }
 
