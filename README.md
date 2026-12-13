@@ -4,14 +4,35 @@ Rent and electricity ledger API for backyard landlords.
 
 ## Run it
 1. Copy `.env.example` to `.env` and set a password.
-2. Run `docker compose up -d --build`.
+2. Run `docker compose up -d --build`. Database migrations run on start.
 3. Open http://localhost:8080/scalar
 
 ## Test it
+Docker must be running, because database tests use Testcontainers.
+
 `dotnet test YardLedger.slnx`
+
+## How it is organised
+- `src/YardLedger.Domain`: ledger, lease and import rules, with no database code
+- `src/YardLedger.Infrastructure`: EF Core, PostgreSQL, billing and imports
+- `src/YardLedger.Api`: HTTP setup
+- `tests/YardLedger.Tests`: rule, API and database tests
 
 ## The hard problem
 The ledger stays right through repeated or overlapping bank imports, repeated billing runs and tariff changes.
 
 ## Proof
-No claims yet. Each one will link to a test.
+| Claim | Test |
+|---|---|
+| Importing a file again, or an overlapping file, leaves balances unchanged | [BankImportTests](tests/YardLedger.Tests/Imports/BankImportTests.cs) |
+| Ten billing runs at once charge a month once | [RentBillingTests](tests/YardLedger.Tests/Billing/RentBillingTests.cs) |
+| An unbalanced journal entry is refused | [JournalEntryTests](tests/YardLedger.Tests/Ledger/JournalEntryTests.cs) |
+
+## Bank file format
+`date,description,amount`, with dates as `yyyy-MM-dd` and amounts in rands. Money out is ignored. A payment whose lease is unclear goes to the review queue.
+
+## Decisions
+See [docs/decisions](docs/decisions).
+
+## Not built yet
+Tariffs, statements, HTTP endpoints for the ledger and deployment.

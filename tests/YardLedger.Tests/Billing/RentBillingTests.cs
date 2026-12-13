@@ -25,7 +25,7 @@ public class RentBillingTests : IAsyncLifetime
     [Fact]
     public async Task Ten_runs_at_once_charge_the_month_once()
     {
-        var lease = new Lease(new DateOnly(2026, 1, 1), null, 150_000, 150_000);
+        var lease = new Lease(new DateOnly(2026, 1, 1), null, 150_000, 150_000, "ROOM1");
         await using var db = CreateDb();
         db.Leases.Add(lease);
         await db.SaveChangesAsync();
