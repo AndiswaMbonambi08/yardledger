@@ -13,7 +13,7 @@ Docker must be running, because database tests use Testcontainers.
 `dotnet test YardLedger.slnx`
 
 ## How it is organised
-- `src/YardLedger.Domain`: ledger, lease and import rules, with no database code
+- `src/YardLedger.Domain`: ledger, lease, import and tariff rules, with no database code
 - `src/YardLedger.Infrastructure`: EF Core, PostgreSQL, billing and imports
 - `src/YardLedger.Api`: HTTP setup
 - `tests/YardLedger.Tests`: rule, API and database tests
@@ -26,6 +26,7 @@ The ledger stays right through repeated or overlapping bank imports, repeated bi
 |---|---|
 | Importing a file again, or an overlapping file, leaves balances unchanged | [BankImportTests](tests/YardLedger.Tests/Imports/BankImportTests.cs) |
 | Ten billing runs at once charge a month once | [RentBillingTests](tests/YardLedger.Tests/Billing/RentBillingTests.cs) |
+| A period crossing 1 July is charged at both tariffs, split by days | [ElectricityCalculatorTests](tests/YardLedger.Tests/Electricity/ElectricityCalculatorTests.cs) |
 | An unbalanced journal entry is refused | [JournalEntryTests](tests/YardLedger.Tests/Ledger/JournalEntryTests.cs) |
 
 ## Bank file format
@@ -35,4 +36,4 @@ The ledger stays right through repeated or overlapping bank imports, repeated bi
 See [docs/decisions](docs/decisions).
 
 ## Not built yet
-Tariffs, statements, HTTP endpoints for the ledger and deployment.
+Saving meter readings and posting electricity charges to the ledger, statements, HTTP endpoints and deployment.
