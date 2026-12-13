@@ -50,6 +50,46 @@ namespace YardLedger.Infrastructure.Migrations
                     b.ToTable("billing_charges", (string)null);
                 });
 
+            modelBuilder.Entity("YardLedger.Domain.Imports.BankLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<Guid?>("JournalEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LeaseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Fingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("ux_bank_lines_fingerprint");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.HasIndex("LeaseId");
+
+                    b.ToTable("bank_lines", (string)null);
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Ledger.JournalEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -110,6 +150,11 @@ namespace YardLedger.Infrastructure.Migrations
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date");
 
+                    b.Property<string>("PaymentReference")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<long>("RentCents")
                         .HasColumnType("bigint");
 
@@ -117,6 +162,9 @@ namespace YardLedger.Infrastructure.Migrations
                         .HasColumnType("date");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PaymentReference")
+                        .IsUnique();
 
                     b.ToTable("leases", (string)null);
                 });
@@ -134,6 +182,17 @@ namespace YardLedger.Infrastructure.Migrations
                         .HasForeignKey("LeaseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Imports.BankLine", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Ledger.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("JournalEntryId");
+
+                    b.HasOne("YardLedger.Domain.Rentals.Lease", null)
+                        .WithMany()
+                        .HasForeignKey("LeaseId");
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Ledger.JournalLine", b =>
