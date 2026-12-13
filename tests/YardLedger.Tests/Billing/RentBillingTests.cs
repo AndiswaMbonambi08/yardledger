@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Testcontainers.PostgreSql;
 using YardLedger.Domain.Rentals;
 using YardLedger.Infrastructure;
 using YardLedger.Infrastructure.Billing;
@@ -8,19 +7,19 @@ namespace YardLedger.Tests.Billing;
 
 public class RentBillingTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17.6").Build();
+    private string _connection = "";
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
+        _connection = await TestDatabase.NewConnectionStringAsync();
         await using var db = CreateDb();
         await db.Database.MigrateAsync();
     }
 
-    public Task DisposeAsync() => _postgres.DisposeAsync().AsTask();
+    public Task DisposeAsync() => Task.CompletedTask;
 
     private LedgerDbContext CreateDb() => new(
-        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_postgres.GetConnectionString()).Options);
+        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_connection).Options);
 
     [Fact]
     public async Task Ten_runs_at_once_charge_the_month_once()

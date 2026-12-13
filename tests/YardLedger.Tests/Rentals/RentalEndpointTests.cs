@@ -1,33 +1,27 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Testcontainers.PostgreSql;
 using YardLedger.Api.Rentals;
 
 namespace YardLedger.Tests.Rentals;
 
 public class RentalEndpointTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17.6").Build();
     private WebApplicationFactory<Program> _factory = null!;
     private HttpClient _client = null!;
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
+        var connection = await TestDatabase.NewConnectionStringAsync();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
         {
-            host.UseSetting("ConnectionStrings:YardLedger", _postgres.GetConnectionString());
+            host.UseSetting("ConnectionStrings:YardLedger", connection);
             host.UseSetting("Database:MigrateOnStartup", "true");
         });
         _client = _factory.CreateClient();
     }
 
-    public async Task DisposeAsync()
-    {
-        await _factory.DisposeAsync();
-        await _postgres.DisposeAsync();
-    }
+    public async Task DisposeAsync() => await _factory.DisposeAsync();
 
     private async Task<Guid> CreateUnit()
     {

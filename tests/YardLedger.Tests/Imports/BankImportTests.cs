@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Testcontainers.PostgreSql;
 using YardLedger.Domain.Ledger;
 using YardLedger.Domain.Rentals;
 using YardLedger.Infrastructure;
@@ -27,12 +26,12 @@ public class BankImportTests : IAsyncLifetime
         2026-12-09,ROOM1,50.00
         """;
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17.6").Build();
     private readonly Property _property = new("Test yard", "1 Test Street");
     private readonly Unit _unit1;
     private readonly Unit _unit10;
     private readonly Lease _room1;
     private readonly Lease _room10;
+    private string _connection = "";
 
     public BankImportTests()
     {
@@ -44,17 +43,17 @@ public class BankImportTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
+        _connection = await TestDatabase.NewConnectionStringAsync();
         await using var db = CreateDb();
         await db.Database.MigrateAsync();
         db.AddRange(_property, _unit1, _unit10, _room1, _room10);
         await db.SaveChangesAsync();
     }
 
-    public Task DisposeAsync() => _postgres.DisposeAsync().AsTask();
+    public Task DisposeAsync() => Task.CompletedTask;
 
     private LedgerDbContext CreateDb() => new(
-        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_postgres.GetConnectionString()).Options);
+        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_connection).Options);
 
     private async Task<ImportResult> Import(string csv)
     {
