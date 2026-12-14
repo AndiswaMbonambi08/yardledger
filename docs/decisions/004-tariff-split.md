@@ -1,18 +1,35 @@
-\# 004: Splitting a reading period across a tariff change
+# ADR 004: Splitting a reading period across a tariff change
 
+**Status:** Accepted
 
+## Context
 
-\*\*Decision:\*\* Usage and the first block are both shared between tariffs by the number of days. Each part is rounded to whole cents, with halves rounded up.
+Electricity tariffs change on 1 July. A meter-reading period may cross this date, meaning some electricity usage belongs to the old tariff and the rest belongs to the new tariff.
 
+The system must calculate the charge fairly without giving the tenant an extra first usage block.
 
+## Decision
 
-\*\*Options:\*\* Charge the whole period at one tariff, split usage but give each part a full block, split usage and block by days.
+Usage and the first block are both shared between tariffs according to the number of days in each tariff period.
 
+Each part is rounded to whole cents, with halves rounded up.
 
+## Options considered
 
-\*\*Chosen:\*\* Split both. A period that crosses 1 July gets one cheap block in total, not two.
+- Charge the whole period at one tariff.
+- Split usage but give each tariff period a full first block.
+- Split both usage and the first block by days.
 
+## Chosen
 
+Split both usage and the first block.
 
-\*\*Cost:\*\* It assumes electricity is used evenly over the period. A period longer than a month still gets only one block.
+A period that crosses 1 July receives one first block in total, not two.
 
+## Consequences
+
+- Usage is allocated between tariffs according to the number of days.
+- The first block is shared rather than duplicated.
+- Each part is rounded to whole cents, with halves rounded up.
+- The calculation assumes electricity is used evenly throughout the reading period.
+- A period longer than one month still receives only one first block.
