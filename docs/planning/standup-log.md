@@ -4,28 +4,41 @@ Entries for 12 and 13 December were written afterwards from the commit history.
 
 ## 12 December
 
-- Done: project setup, double-entry ledger and monthly billing.
-- Blockers: Docker was not running, and port 8080 was in use.
-- Resolution: stopped the RondiTrack containers and kept YardLedger on port 8080.
+* Done: project setup, double-entry ledger and monthly billing.
+* Blockers: Docker was not running, and port 8080 was in use.
+* Resolution: stopped the RondiTrack containers and kept YardLedger on port 8080.
 
 ## 13 December
 
-- Done: bank import, duplicate protection and tariff calculation.
-- Database migrations added for bank imports and related functionality.
-- Blocker: a commit landed on local main.
-- Resolution: moved the work to the feature branch before pushing.
+* Done: bank import, duplicate protection and tariff calculation.
+* Database migrations added for bank imports and related functionality.
+* Blocker: a commit landed on local main.
+* Resolution: moved the work to the feature branch before pushing.
 
 ## 14 December
 
-- Done:
-  - Property, unit and lease endpoints. Invalid leases return 400 and overlapping leases return 409.
-  - Tariff and meter reading endpoints. A backwards reading returns 409.
-  - Integration tests now share one PostgreSQL container, with a database per test.
-  - Tests: 21 passed, 0 failed.
-- Blockers: none.
-- Next:
-  - Post electricity charges to the ledger and add the billing job.
-  - Deploy.
-  - Cash payments and the review queue.
-  - Statements.
-- Blockers: none recorded in the supplied test output.
+* Done:
+
+  * Property, unit and lease endpoints. Invalid leases return 400 and overlapping leases return 409.
+  * Tariff and meter reading endpoints. A backwards reading returns 409.
+  * Integration tests now share one PostgreSQL container, with a database per test.
+  * Tests: 21 passed, 0 failed.
+* Blockers: none.
+* Next:
+
+  * Post electricity charges to the ledger and add the billing job.
+  * Deploy.
+  * Cash payments and the review queue.
+  * Statements.
+* Blockers: none recorded in the supplied test output.
+
+## 15 December
+
+
+
+\- Done: electricity charges posted to the ledger and an hourly billing run. 23 tests passed.
+
+\- Blockers: none.
+
+\- Next: deployment, payments and statements.
+

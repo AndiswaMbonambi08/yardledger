@@ -19,7 +19,7 @@ Docker must be running, because database tests use Testcontainers.
 - `tests/YardLedger.Tests`: rule, API and database tests
 
 ## API
-Under `/api/v1`: properties, units, leases, tariffs and meter readings. Errors are problem+json with a `correlationId`.
+Under `/api/v1`: properties, units, leases, tariffs, meter readings and billing runs. Errors are problem+json with a `correlationId`. Rent and electricity are also billed hourly in the background when run with Docker Compose.
 
 ## The hard problem
 The ledger stays right through repeated or overlapping bank imports, repeated billing runs and tariff changes.
@@ -33,6 +33,7 @@ The ledger stays right through repeated or overlapping bank imports, repeated bi
 | An unbalanced journal entry is refused | [JournalEntryTests](tests/YardLedger.Tests/Ledger/JournalEntryTests.cs) |
 | Two overlapping leases sent at once create only one | [RentalEndpointTests](tests/YardLedger.Tests/Rentals/RentalEndpointTests.cs) |
 | A meter reading that runs backwards is refused | [ElectricityEndpointTests](tests/YardLedger.Tests/Electricity/ElectricityEndpointTests.cs) |
+| Five billing runs at once charge rent and electricity once | [BillingRunTests](tests/YardLedger.Tests/Billing/BillingRunTests.cs) |
 
 ## Bank file format
 `date,description,amount`, with dates as `yyyy-MM-dd` and amounts in rands. Money out is ignored. A payment whose lease is unclear goes to the review queue.
@@ -40,5 +41,9 @@ The ledger stays right through repeated or overlapping bank imports, repeated bi
 ## Decisions
 See [docs/decisions](docs/decisions).
 
+## Known limitations
+- A period is only billed if one lease covers all of it, so take a meter reading when a tenant moves in.
+- A replaced or reset meter is not supported.
+
 ## Not built yet
-Electricity charges on the ledger, a billing job, bank upload and cash payment endpoints, review queue resolution, statements and deployment. A replaced or reset meter is not supported.
+Bank upload and cash payment endpoints, review queue resolution, statements and deployment.
