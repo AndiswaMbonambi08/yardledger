@@ -1,9 +1,31 @@
-# 002: One rent charge per lease per month
+# ADR 002: One rent charge per lease per month
 
-**Decision:** A unique index on (lease, month) stops double billing.
+**Status:** Accepted
 
-**Options:** Check before inserting; a lock in the application; a database constraint.
+## Context
 
-**Chosen:** The constraint. It holds when the job runs twice or on two replicas, where a check or an in-memory lock does not.
+Monthly rent billing may run more than once, either because of retries, scheduled jobs or multiple application instances.
 
-**Cost:** A duplicate run raises a database error that the code must recognise and treat as already charged.
+The system must prevent a lease from being charged twice for the same month.
+
+## Decision
+
+A unique database index on (lease, month) prevents duplicate rent charges.
+
+## Options considered
+
+- Check whether a charge exists before inserting.
+- Use an application-level lock.
+- Enforce uniqueness with a database constraint.
+
+## Chosen
+
+The database constraint.
+
+It protects against duplicate billing even when the job runs twice or on two application replicas. An application-level check or in-memory lock cannot provide the same guarantee across multiple instances.
+
+## Consequences
+
+- A lease can have only one rent charge per month.
+- The database guarantees uniqueness.
+- A duplicate billing attempt raises a database error that the application must recognise and treat as already charged.
