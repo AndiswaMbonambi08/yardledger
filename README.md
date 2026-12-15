@@ -19,7 +19,7 @@ Docker must be running, because database tests use Testcontainers.
 - `tests/YardLedger.Tests`: rule, API and database tests
 
 ## API
-Under `/api/v1`: properties, units, leases, tariffs, meter readings and billing runs. Errors are problem+json with a `correlationId`. Rent and electricity are also billed hourly in the background when run with Docker Compose.
+Under `/api/v1`: properties, units, leases, tariffs, meter readings, bank imports, cash payments and billing runs. Errors are problem+json with a `correlationId`. Rent and electricity are also billed hourly in the background when run with Docker Compose.
 
 ## The hard problem
 The ledger stays right through repeated or overlapping bank imports, repeated billing runs and tariff changes.
@@ -34,9 +34,15 @@ The ledger stays right through repeated or overlapping bank imports, repeated bi
 | Two overlapping leases sent at once create only one | [RentalEndpointTests](tests/YardLedger.Tests/Rentals/RentalEndpointTests.cs) |
 | A meter reading that runs backwards is refused | [ElectricityEndpointTests](tests/YardLedger.Tests/Electricity/ElectricityEndpointTests.cs) |
 | Five billing runs at once charge rent and electricity once | [BillingRunTests](tests/YardLedger.Tests/Billing/BillingRunTests.cs) |
+| An unclear bank payment waits in the review queue and can be assigned to a lease once | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
+| A cash payment sent twice with the same Idempotency-Key is recorded once | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
 
 ## Bank file format
-`date,description,amount`, with dates as `yyyy-MM-dd` and amounts in rands. Money out is ignored. A payment whose lease is unclear goes to the review queue.
+Send the CSV as the body of `POST /api/v1/bank-imports` with content type `text/csv`, up to 1 MB.
+`date,description,amount`, with dates as `yyyy-MM-dd` and amounts in rands. Money out is ignored. A payment whose lease is unclear goes to the review queue, shown by `GET /api/v1/bank-lines/review`, and is cleared with `POST /api/v1/bank-lines/{id}/assignment`.
+
+## Cash payments
+`POST /api/v1/leases/{id}/cash-payments` needs an `Idempotency-Key` header holding a GUID. Sending the same request again returns the original result without recording a second payment.
 
 ## Decisions
 See [docs/decisions](docs/decisions).
@@ -46,4 +52,4 @@ See [docs/decisions](docs/decisions).
 - A replaced or reset meter is not supported.
 
 ## Not built yet
-Bank upload and cash payment endpoints, review queue resolution, statements and deployment.
+Statements, reversing a wrong payment, deployment, and the OpenAPI drift test.

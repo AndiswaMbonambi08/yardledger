@@ -60,7 +60,7 @@
 
 | Rentals | Properties, units, leases, tariffs, meter readings | Must | Implemented; automated tests passing |
 
-| Money in | Bank upload, cash payments, review queue | Must | In progress |
+| Money in | Bank upload, cash payments, review queue | Must | Implemented; automated tests passing |
 
 | Statements | JSON and PDF statements | Must | To do |
 
@@ -118,15 +118,17 @@
 
 \* Unclear payments are directed to a review queue.
 
-\* Upload, cash payment and review queue endpoints are being built on the `feat/payments` branch.
+\* Bank upload, cash payment and review queue endpoints tested.
+
+\* An idempotency key stops a cash payment being recorded twice.
+
+\* Two requests assigning the same review line at once post it once.
 
 
 
 ### Remaining work
 
 
-
-\* Finish bank upload, cash payments and the review queue.
 
 \* Implement JSON and PDF statements.
 
