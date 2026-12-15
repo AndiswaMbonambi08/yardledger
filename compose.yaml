@@ -23,6 +23,7 @@ services:
     environment:
       ConnectionStrings__YardLedger: Host=db;Database=yardledger;Username=yardledger;Password=${POSTGRES_PASSWORD}
       Database__MigrateOnStartup: "true"
+      Billing__RunInBackground: "true"
     ports:
       - "8080:8080"
 

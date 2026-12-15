@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using YardLedger.Api.Billing;
 using YardLedger.Api.Electricity;
 using YardLedger.Api.Errors;
 using YardLedger.Api.Rentals;
 using YardLedger.Infrastructure;
+using YardLedger.Infrastructure.Billing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,11 @@ builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("YardLedger")));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<BillingRun>();
+
+if (builder.Configuration.GetValue<bool>("Billing:RunInBackground"))
+    builder.Services.AddHostedService<BillingWorker>();
 
 var app = builder.Build();
 
@@ -34,5 +41,6 @@ app.MapHealthChecks("/health");
 var api = app.MapGroup("/api/v1");
 api.MapRentalEndpoints();
 api.MapElectricityEndpoints();
+api.MapPost("/billing-runs", (BillingRun run, CancellationToken ct) => run.RunAsync(ct));
 
 app.Run();
