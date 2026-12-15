@@ -18,35 +18,14 @@ Entries for 12 and 13 December were written afterwards from the commit history.
 ## 14 December
 
 - Done:
-  - Property creation endpoint implemented and tested.
-  - Unit creation endpoint implemented and tested.
-  - Lease creation endpoint implemented and tested.
-  - Invalid lease requests return 400 Bad Request.
-  - Conflicting lease creation returns 409 Conflict.
-  - TestDatabase.cs added to support isolated test databases.
-  - PostgreSQL integration tests completed successfully.
-
-- Test results:
-  - Build succeeded.
-  - 17 tests passed.
-  - 0 failed.
-  - 0 skipped.
-
-- Database migrations applied during testing:
-  - InitialLedger
-  - AddBankImports
-  - AddRentalsAndReadings
-
-- Git:
-  - Branch: feat/rentals
-  - Commit: 105518e
-  - Message: test: share one Postgres container
-  - Changes successfully pushed to GitHub.
-
+  - Property, unit and lease endpoints. Invalid leases return 400 and overlapping leases return 409.
+  - Tariff and meter reading endpoints. A backwards reading returns 409.
+  - Integration tests now share one PostgreSQL container, with a database per test.
+  - Tests: 21 passed, 0 failed.
+- Blockers: none.
 - Next:
-  - Complete meter-reading functionality.
-  - Implement electricity charge posting.
-  - Complete cash payment recording and payment review.
-  - Continue with deployment and statements.
-
+  - Post electricity charges to the ledger and add the billing job.
+  - Deploy.
+  - Cash payments and the review queue.
+  - Statements.
 - Blockers: none recorded in the supplied test output.
