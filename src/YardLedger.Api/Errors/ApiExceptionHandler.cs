@@ -12,6 +12,7 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problems) : IExce
         var (status, detail) = exception switch
         {
             ArgumentException e => (400, e.Message),
+            FormatException e => (400, e.Message),
             BadHttpRequestException e => (e.StatusCode, "The request could not be read."),
             DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }
                 => (409, "That record already exists."),

@@ -19,6 +19,15 @@ public sealed class BankLine
     public DateOnly Date { get; }
     public string Description { get; }
     public long AmountCents { get; }
-    public Guid? LeaseId { get; }
-    public Guid? JournalEntryId { get; }
+    public Guid? LeaseId { get; private set; }
+    public Guid? JournalEntryId { get; private set; }
+
+    public void Assign(Guid leaseId, Guid journalEntryId)
+    {
+        if (LeaseId is not null)
+            throw new InvalidOperationException("This bank line already belongs to a lease.");
+
+        LeaseId = leaseId;
+        JournalEntryId = journalEntryId;
+    }
 }
