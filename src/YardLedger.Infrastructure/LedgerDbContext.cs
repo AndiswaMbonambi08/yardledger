@@ -10,6 +10,7 @@ namespace YardLedger.Infrastructure;
 public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) : DbContext(options)
 {
     public const string OneChargePerMonth = "ux_billing_charges_lease_month";
+    public const string OneElectricityChargePerPeriod = "ux_electricity_charges_lease_to";
     public const string OneLinePerFingerprint = "ux_bank_lines_fingerprint";
 
     public DbSet<Property> Properties => Set<Property>();
@@ -19,6 +20,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
     public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
     public DbSet<BillingCharge> BillingCharges => Set<BillingCharge>();
+    public DbSet<ElectricityCharge> ElectricityCharges => Set<ElectricityCharge>();
     public DbSet<BankLine> BankLines => Set<BankLine>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -107,6 +109,21 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
             charge.HasOne<Lease>().WithMany().HasForeignKey(x => x.LeaseId);
             charge.HasOne<JournalEntry>().WithMany().HasForeignKey(x => x.JournalEntryId);
             charge.HasIndex(x => new { x.LeaseId, x.Month }).IsUnique().HasDatabaseName(OneChargePerMonth);
+        });
+
+        model.Entity<ElectricityCharge>(charge =>
+        {
+            charge.ToTable("electricity_charges");
+            charge.HasKey(x => x.Id);
+            charge.Property(x => x.Id).ValueGeneratedNever();
+            charge.Property(x => x.FromDate);
+            charge.Property(x => x.ToDate);
+            charge.Property(x => x.Kwh).HasPrecision(12, 2);
+            charge.Property(x => x.AmountCents);
+            charge.HasOne<Lease>().WithMany().HasForeignKey(x => x.LeaseId);
+            charge.HasOne<JournalEntry>().WithMany().HasForeignKey(x => x.JournalEntryId);
+            charge.HasIndex(x => new { x.LeaseId, x.ToDate }).IsUnique()
+                .HasDatabaseName(OneElectricityChargePerPeriod);
         });
 
         model.Entity<BankLine>(line =>
