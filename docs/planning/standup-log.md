@@ -34,11 +34,7 @@ Entries for 12 and 13 December were written afterwards from the commit history.
 
 ## 15 December
 
-
-
-\- Done: electricity charges posted to the ledger and an hourly billing run. 23 tests passed.
-
-\- Blockers: none.
-
-\- Next: deployment, payments and statements.
+* Done: electricity charges posted to the ledger and an hourly billing run. 23 tests passed.
+* Blockers: none.
+* Next: deployment, payments and statements.
 
