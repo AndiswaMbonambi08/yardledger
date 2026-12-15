@@ -16,4 +16,8 @@ public sealed class MeterReading
     public Guid UnitId { get; }
     public DateOnly ReadOn { get; }
     public decimal Kwh { get; }
+
+    // A meter only counts up, so a reading must sit between its neighbours.
+    public bool FitsBetween(MeterReading? previous, MeterReading? next) =>
+        (previous is null || previous.Kwh <= Kwh) && (next is null || Kwh <= next.Kwh);
 }

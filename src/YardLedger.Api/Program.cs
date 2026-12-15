@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using YardLedger.Api.Electricity;
 using YardLedger.Api.Errors;
 using YardLedger.Api.Rentals;
 using YardLedger.Infrastructure;
@@ -29,6 +30,9 @@ app.UseStatusCodePages();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapHealthChecks("/health");
-app.MapGroup("/api/v1").MapRentalEndpoints();
+
+var api = app.MapGroup("/api/v1");
+api.MapRentalEndpoints();
+api.MapElectricityEndpoints();
 
 app.Run();
