@@ -21,6 +21,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
     public DbSet<BillingCharge> BillingCharges => Set<BillingCharge>();
     public DbSet<ElectricityCharge> ElectricityCharges => Set<ElectricityCharge>();
+    public DbSet<CashPayment> CashPayments => Set<CashPayment>();
     public DbSet<BankLine> BankLines => Set<BankLine>();
 
     protected override void OnModelCreating(ModelBuilder model)
@@ -124,6 +125,17 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
             charge.HasOne<JournalEntry>().WithMany().HasForeignKey(x => x.JournalEntryId);
             charge.HasIndex(x => new { x.LeaseId, x.ToDate }).IsUnique()
                 .HasDatabaseName(OneElectricityChargePerPeriod);
+        });
+
+        model.Entity<CashPayment>(payment =>
+        {
+            payment.ToTable("cash_payments");
+            payment.HasKey(x => x.Id);
+            payment.Property(x => x.Id).ValueGeneratedNever();
+            payment.Property(x => x.Date);
+            payment.Property(x => x.AmountCents);
+            payment.HasOne<Lease>().WithMany().HasForeignKey(x => x.LeaseId);
+            payment.HasOne<JournalEntry>().WithMany().HasForeignKey(x => x.JournalEntryId);
         });
 
         model.Entity<BankLine>(line =>

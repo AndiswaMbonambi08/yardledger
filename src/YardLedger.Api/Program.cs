@@ -3,6 +3,7 @@ using Scalar.AspNetCore;
 using YardLedger.Api.Billing;
 using YardLedger.Api.Electricity;
 using YardLedger.Api.Errors;
+using YardLedger.Api.Payments;
 using YardLedger.Api.Rentals;
 using YardLedger.Infrastructure;
 using YardLedger.Infrastructure.Billing;
@@ -41,6 +42,7 @@ app.MapHealthChecks("/health");
 var api = app.MapGroup("/api/v1");
 api.MapRentalEndpoints();
 api.MapElectricityEndpoints();
+api.MapPaymentEndpoints();
 api.MapPost("/billing-runs", (BillingRun run, CancellationToken ct) => run.RunAsync(ct));
 
 app.Run();

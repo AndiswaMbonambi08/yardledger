@@ -50,6 +50,32 @@ namespace YardLedger.Infrastructure.Migrations
                     b.ToTable("billing_charges", (string)null);
                 });
 
+            modelBuilder.Entity("YardLedger.Domain.Billing.CashPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("JournalEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("LeaseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.HasIndex("LeaseId");
+
+                    b.ToTable("cash_payments", (string)null);
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Billing.ElectricityCharge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -296,6 +322,21 @@ namespace YardLedger.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Billing.BillingCharge", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Ledger.JournalEntry", null)
+                        .WithMany()
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("YardLedger.Domain.Rentals.Lease", null)
+                        .WithMany()
+                        .HasForeignKey("LeaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Billing.CashPayment", b =>
                 {
                     b.HasOne("YardLedger.Domain.Ledger.JournalEntry", null)
                         .WithMany()
