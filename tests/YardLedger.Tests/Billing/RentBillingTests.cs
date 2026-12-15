@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Testcontainers.PostgreSql;
 using YardLedger.Domain.Rentals;
 using YardLedger.Infrastructure;
 using YardLedger.Infrastructure.Billing;
@@ -8,26 +7,28 @@ namespace YardLedger.Tests.Billing;
 
 public class RentBillingTests : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17.6").Build();
+    private string _connection = "";
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
+        _connection = await TestDatabase.NewConnectionStringAsync();
         await using var db = CreateDb();
         await db.Database.MigrateAsync();
     }
 
-    public Task DisposeAsync() => _postgres.DisposeAsync().AsTask();
+    public Task DisposeAsync() => Task.CompletedTask;
 
     private LedgerDbContext CreateDb() => new(
-        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_postgres.GetConnectionString()).Options);
+        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_connection).Options);
 
     [Fact]
     public async Task Ten_runs_at_once_charge_the_month_once()
     {
-        var lease = new Lease(new DateOnly(2026, 1, 1), null, 150_000, 150_000, "ROOM1");
+        var property = new Property("Test yard", "1 Test Street");
+        var unit = new Unit(property.Id, "Room 1");
+        var lease = new Lease(unit.Id, new DateOnly(2026, 1, 1), null, 150_000, 150_000, "ROOM1");
         await using var db = CreateDb();
-        db.Leases.Add(lease);
+        db.AddRange(property, unit, lease);
         await db.SaveChangesAsync();
 
         var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(async _ =>

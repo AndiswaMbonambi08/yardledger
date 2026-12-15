@@ -50,6 +50,51 @@ namespace YardLedger.Infrastructure.Migrations
                     b.ToTable("billing_charges", (string)null);
                 });
 
+            modelBuilder.Entity("YardLedger.Domain.Electricity.MeterReading", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Kwh")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateOnly>("ReadOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnitId", "ReadOn")
+                        .IsUnique();
+
+                    b.ToTable("meter_readings", (string)null);
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.Tariff", b =>
+                {
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("FirstBlockKwh")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<decimal>("FirstRateCents")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<decimal>("RestRateCents")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.HasKey("EffectiveFrom");
+
+                    b.ToTable("tariffs", (string)null);
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Imports.BankLine", b =>
                 {
                     b.Property<Guid>("Id")
@@ -161,12 +206,58 @@ namespace YardLedger.Infrastructure.Migrations
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PaymentReference")
                         .IsUnique();
 
+                    b.HasIndex("UnitId");
+
                     b.ToTable("leases", (string)null);
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Rentals.Property", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("properties", (string)null);
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Rentals.Unit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("PropertyId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PropertyId", "Label")
+                        .IsUnique();
+
+                    b.ToTable("units", (string)null);
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Billing.BillingCharge", b =>
@@ -180,6 +271,15 @@ namespace YardLedger.Infrastructure.Migrations
                     b.HasOne("YardLedger.Domain.Rentals.Lease", null)
                         .WithMany()
                         .HasForeignKey("LeaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Electricity.MeterReading", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Rentals.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("UnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -206,6 +306,24 @@ namespace YardLedger.Infrastructure.Migrations
                     b.HasOne("YardLedger.Domain.Rentals.Lease", null)
                         .WithMany()
                         .HasForeignKey("LeaseId");
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Rentals.Lease", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Rentals.Unit", null)
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Rentals.Unit", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Rentals.Property", null)
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Ledger.JournalEntry", b =>

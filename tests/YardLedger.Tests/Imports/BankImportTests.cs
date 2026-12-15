@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Testcontainers.PostgreSql;
 using YardLedger.Domain.Ledger;
 using YardLedger.Domain.Rentals;
 using YardLedger.Infrastructure;
@@ -27,23 +26,34 @@ public class BankImportTests : IAsyncLifetime
         2026-12-09,ROOM1,50.00
         """;
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17.6").Build();
-    private readonly Lease _room1 = new(new DateOnly(2026, 1, 1), null, 150_000, 0, "ROOM1");
-    private readonly Lease _room10 = new(new DateOnly(2026, 1, 1), null, 80_000, 0, "ROOM10");
+    private readonly Property _property = new("Test yard", "1 Test Street");
+    private readonly Unit _unit1;
+    private readonly Unit _unit10;
+    private readonly Lease _room1;
+    private readonly Lease _room10;
+    private string _connection = "";
+
+    public BankImportTests()
+    {
+        _unit1 = new Unit(_property.Id, "Room 1");
+        _unit10 = new Unit(_property.Id, "Room 10");
+        _room1 = new Lease(_unit1.Id, new DateOnly(2026, 1, 1), null, 150_000, 0, "ROOM1");
+        _room10 = new Lease(_unit10.Id, new DateOnly(2026, 1, 1), null, 80_000, 0, "ROOM10");
+    }
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
+        _connection = await TestDatabase.NewConnectionStringAsync();
         await using var db = CreateDb();
         await db.Database.MigrateAsync();
-        db.Leases.AddRange(_room1, _room10);
+        db.AddRange(_property, _unit1, _unit10, _room1, _room10);
         await db.SaveChangesAsync();
     }
 
-    public Task DisposeAsync() => _postgres.DisposeAsync().AsTask();
+    public Task DisposeAsync() => Task.CompletedTask;
 
     private LedgerDbContext CreateDb() => new(
-        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_postgres.GetConnectionString()).Options);
+        new DbContextOptionsBuilder<LedgerDbContext>().UseNpgsql(_connection).Options);
 
     private async Task<ImportResult> Import(string csv)
     {

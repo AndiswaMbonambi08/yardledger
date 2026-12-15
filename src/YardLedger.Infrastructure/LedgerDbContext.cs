@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using YardLedger.Domain.Billing;
+using YardLedger.Domain.Electricity;
 using YardLedger.Domain.Imports;
 using YardLedger.Domain.Ledger;
 using YardLedger.Domain.Rentals;
@@ -11,13 +12,36 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
     public const string OneChargePerMonth = "ux_billing_charges_lease_month";
     public const string OneLinePerFingerprint = "ux_bank_lines_fingerprint";
 
+    public DbSet<Property> Properties => Set<Property>();
+    public DbSet<Unit> Units => Set<Unit>();
     public DbSet<Lease> Leases => Set<Lease>();
+    public DbSet<Tariff> Tariffs => Set<Tariff>();
+    public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
     public DbSet<BillingCharge> BillingCharges => Set<BillingCharge>();
     public DbSet<BankLine> BankLines => Set<BankLine>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.Entity<Property>(property =>
+        {
+            property.ToTable("properties");
+            property.HasKey(x => x.Id);
+            property.Property(x => x.Id).ValueGeneratedNever();
+            property.Property(x => x.Name).HasMaxLength(100);
+            property.Property(x => x.Address).HasMaxLength(200);
+        });
+
+        model.Entity<Unit>(unit =>
+        {
+            unit.ToTable("units");
+            unit.HasKey(x => x.Id);
+            unit.Property(x => x.Id).ValueGeneratedNever();
+            unit.Property(x => x.Label).HasMaxLength(50);
+            unit.HasOne<Property>().WithMany().HasForeignKey(x => x.PropertyId);
+            unit.HasIndex(x => new { x.PropertyId, x.Label }).IsUnique();
+        });
+
         model.Entity<Lease>(lease =>
         {
             lease.ToTable("leases");
@@ -28,7 +52,28 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
             lease.Property(x => x.RentCents);
             lease.Property(x => x.DepositCents);
             lease.Property(x => x.PaymentReference).HasMaxLength(30);
+            lease.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
             lease.HasIndex(x => x.PaymentReference).IsUnique();
+        });
+
+        model.Entity<Tariff>(tariff =>
+        {
+            tariff.ToTable("tariffs");
+            tariff.HasKey(x => x.EffectiveFrom);
+            tariff.Property(x => x.FirstBlockKwh).HasPrecision(10, 2);
+            tariff.Property(x => x.FirstRateCents).HasPrecision(10, 2);
+            tariff.Property(x => x.RestRateCents).HasPrecision(10, 2);
+        });
+
+        model.Entity<MeterReading>(reading =>
+        {
+            reading.ToTable("meter_readings");
+            reading.HasKey(x => x.Id);
+            reading.Property(x => x.Id).ValueGeneratedNever();
+            reading.Property(x => x.ReadOn);
+            reading.Property(x => x.Kwh).HasPrecision(12, 2);
+            reading.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId);
+            reading.HasIndex(x => new { x.UnitId, x.ReadOn }).IsUnique();
         });
 
         model.Entity<JournalEntry>(entry =>
