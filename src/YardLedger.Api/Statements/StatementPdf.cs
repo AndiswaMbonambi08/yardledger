@@ -59,20 +59,20 @@ public static class StatementPdf
             "",
             $"Opening balance: {Money(s.OpeningBalanceCents)}",
             "",
-            $"{"Date",-12}{"Description",-28}{"Charge",12}{"Payment",12}{"Balance",12}"
+            $"{"Date",-12}{"Description",-40}{"Charge",12}{"Payment",12}{"Balance",12}"
         };
 
         foreach (var line in s.Lines)
-            lines.Add($"{line.Date:yyyy-MM-dd}  {Fit(line.Description, 28),-28}{Cell(line.ChargeCents),12}{Cell(line.PaymentCents),12}{Money(line.BalanceCents),12}");
+            lines.Add($"{line.Date:yyyy-MM-dd}  {Fit(line.Description, 40),-40}{Cell(line.ChargeCents),12}{Cell(line.PaymentCents),12}{Money(line.BalanceCents),12}");
 
         lines.Add("");
         lines.Add($"Closing balance: {Money(s.ClosingBalanceCents)}");
         lines.Add("");
         lines.Add("What each charge has been paid by (oldest charge first)");
-        lines.Add($"{"Date",-12}{"Description",-28}{"Amount",12}{"Paid",12}{"Owing",12}");
+        lines.Add($"{"Date",-12}{"Description",-40}{"Amount",12}{"Paid",12}{"Owing",12}");
 
         foreach (var charge in s.Charges)
-            lines.Add($"{charge.Date:yyyy-MM-dd}  {Fit(charge.Description, 28),-28}{Money(charge.AmountCents),12}{Money(charge.PaidCents),12}{Money(charge.OutstandingCents),12}");
+            lines.Add($"{charge.Date:yyyy-MM-dd}  {Fit(charge.Description, 40),-40}{Money(charge.AmountCents),12}{Money(charge.PaidCents),12}{Money(charge.OutstandingCents),12}");
 
         if (s.CreditCents > 0)
             lines.Add($"Credit from overpayment: {Money(s.CreditCents)}");
