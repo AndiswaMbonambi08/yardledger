@@ -245,6 +245,29 @@ The endpoint calculates a settlement but does not transfer money or post a refun
 - [Deposit settlement calculation tests](tests/YardLedger.Tests/Rentals/DepositSettlementTests.cs)
 - [Deposit settlement integration test](tests/YardLedger.Tests/Rentals/DepositSettlementEndpointTests.cs)
 
+## Arrears reminders
+
+An hourly background worker identifies leases with overdue charges and queues reminders in PostgreSQL.
+
+- Payments made today reduce outstanding arrears.
+- New charges are not overdue on the day they are posted.
+- A composite database key prevents duplicate reminders for a lease in the same South African calendar month.
+- Reminder records contain only the lease identifier, month and queued date.
+- Financial amounts are excluded from reminder payloads and worker messages.
+
+Authenticated endpoints:
+
+- `GET /api/v1/arrears-reminders` lists queued reminders.
+- `POST /api/v1/arrears-reminder-runs` runs the reminder job manually.
+
+The background worker is enabled by `Arrears__RunInBackground=true`.
+
+Reminders are queued but are not delivered by SMS or email.
+
+### Proof
+
+- [Arrears reminder integration test](tests/YardLedger.Tests/Billing/ArrearsReminderTests.cs)
+
 ## Known limitations
 
 - A reading period is billed only if one lease covers the entire period.
@@ -256,4 +279,4 @@ The endpoint calculates a settlement but does not transfer money or post a refun
 
 ## Remaining work
 
-Payment reversals and arrears reminders remain future work.
+Payment reversals remain future work.
