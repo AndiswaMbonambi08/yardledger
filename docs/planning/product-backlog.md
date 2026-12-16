@@ -1,190 +1,36 @@
 # Product backlog
 
-#### Updated on 14 December 2026.
+Last updated: 16 December 2026
 
-|Epic|Stories, in priority order|Priority|Status|
-|-|-|-|-|
-|Correct ledger|Monthly rent, safe bank imports, tariff split, oldest charge first|Must|Implemented; automated tests passing|
-|Rentals|Properties, units, leases, meter readings|Must|In progress|
-|Money in|Cash payments, review queue|Must|Partially implemented|
-|Statements|JSON and PDF statements|Must|To do|
-|Delivery|Deployment, OpenAPI drift test|Must|To do|
-|Stretch|Deposit settlement, arrears reminders|Could|To do|
+## Product goal
 
-## Progress notes
+Help landlords managing backyard rentals track rent, electricity charges and payments through a reliable ledger.
 
-### Correct ledger
+The priority is financial correctness, repeatable billing and traceable tenant balances.
 
-* Double-entry ledger implemented.
-* Monthly rent billing implemented.
-* Bank imports include duplicate protection.
-* Electricity tariff calculation includes the 1 July tariff change.
-* Automated test suite passes.
+## Backlog
 
-### Rentals
-
-* Property creation endpoint tested.
-* Unit creation endpoint tested.
-* Lease creation endpoint tested.
-* Invalid lease requests return 400 Bad Request.
-* Conflicting lease creation returns 409 Conflict.
-* Meter-reading persistence and electricity charge posting still need completion and verification.
-
-### Money in
-
-* Bank CSV import functionality implemented.
-* Duplicate and overlapping import protection tested.
-* Unclear payments are directed to a review queue.
-* Cash payment recording and the complete review workflow remain outstanding.
-
-### Remaining work
-
-* Complete meter-reading functionality.
-* Post electricity charges to the ledger.
-* Implement JSON and PDF statements.
-* Deploy the application.
-* Add the OpenAPI drift test.
-* Implement deposit settlement and arrears reminders.
-
-
-
-#### Updated on 15 December 2026.
-
-
-
-| Epic | Stories, in priority order | Priority | Status |
-
+| Item | Priority | Acceptance criteria | Status |
 |---|---|---|---|
-
-| Correct ledger | Monthly rent, safe bank imports, tariff split, oldest charge first | Must | Implemented; automated tests passing |
-
-| Rentals | Properties, units, leases, tariffs, meter readings | Must | Implemented; automated tests passing |
-
-| Money in | Bank upload, cash payments, review queue | Must | Implemented; automated tests passing |
-
-| Statements | JSON and PDF statements | Must | To do |
-
-| Delivery | Deployment, OpenAPI drift test | Must | To do |
-
-| Stretch | Deposit settlement, arrears reminders | Could | To do |
-
-
-
-## Progress notes
-
-
-
-### Correct ledger
-
-
-
-\* Double-entry ledger implemented.
-
-\* Monthly rent billing implemented.
-
-\* Bank imports include duplicate protection.
-
-\* Electricity tariff calculation includes the 1 July tariff change.
-
-\* Electricity charges post to the ledger, and rent and electricity are billed hourly.
-
-\* Five billing runs at once charge rent and electricity once.
-
-\* Automated test suite passes.
-
-
-
-### Rentals
-
-
-
-\* Property, unit and lease endpoints tested.
-
-\* Invalid lease requests return 400 Bad Request.
-
-\* Conflicting lease creation returns 409 Conflict.
-
-\* Tariff and meter reading endpoints tested. A backwards reading returns 409.
-
-
-
-### Money in
-
-
-
-\* Bank CSV import implemented.
-
-\* Duplicate and overlapping import protection tested.
-
-\* Unclear payments are directed to a review queue.
-
-\* Bank upload, cash payment and review queue endpoints tested.
-
-\* An idempotency key stops a cash payment being recorded twice.
-
-\* Two requests assigning the same review line at once post it once.
-
-
-
-### Remaining work
-
-
-
-\* Implement JSON and PDF statements.
-
-\* Deploy the application.
-
-\* Add the OpenAPI drift test.
-
-\* Implement deposit settlement and arrears reminders.
-
-
-
-#### Updated on 16 December 2026.
-
-
-
-| Epic | Stories, in priority order | Priority | Status |
-
-|---|---|---|---|
-
-| Correct ledger | Monthly rent, safe bank imports, tariff split, oldest charge first | Must | Implemented; automated tests passing |
-
-| Rentals | Properties, units, leases, tariffs, meter readings | Must | Implemented; automated tests passing |
-
-| Money in | Bank upload, cash payments, review queue | Must | Implemented; automated tests passing |
-
-| Statements | JSON and PDF statements | Must | Implemented; automated tests passing |
-
-| Delivery | Deployment, OpenAPI drift test | Must | To do |
-
-| Stretch | Deposit settlement, arrears reminders | Could | To do |
-
-
-
-## Progress notes
-
-
-
-### Statements
-
-
-
-\* Statements are available as JSON and PDF for any date range.
-
-\* The closing balance equals the sum of the tenant's ledger entries.
-
-\* Payments are applied to the oldest charge first, and overpayments show as a credit.
-
-
-
-### Remaining work
-
-
-
-\* Deploy the application.
-
-\* Add the OpenAPI drift test.
-
-\* Implement deposit settlement and arrears reminders.
-
+| Double-entry ledger | Must have | Reject journal entries whose lines do not balance | Done |
+| Monthly rent | Must have | A lease is charged only once per month, including concurrent billing runs | Done |
+| Bank imports | Must have | Repeated and overlapping imports do not duplicate payments | Done |
+| Electricity tariffs | Must have | Correctly calculate usage across a tariff change | Done |
+| Rental management | Must have | Create properties, units and leases and reject overlapping leases | Done |
+| Meter readings | Must have | Record readings and reject backwards readings | Done |
+| Electricity billing | Must have | Post electricity charges to the ledger without duplication | Done |
+| Background billing | Must have | Run billing automatically and safely on repeated execution | Done |
+| Payment review | Must have | Unclear payments can be reviewed and assigned to a lease once | Done |
+| Cash payments | Must have | Retrying a payment with the same idempotency key does not duplicate it | Done |
+| Statements | Must have | JSON and PDF statements show balances and oldest-charge-first allocation | Done |
+| API contract | Must have | Commit the OpenAPI specification and detect contract drift in CI | Done |
+| Deployment | Must have | Provide a working deployed API and a successful health response | Done |
+| Deposit settlement | Stretch | Produce an itemised settlement with automated tests | To do |
+| Arrears reminders | Stretch | Queue reminders without exposing financial amounts in logs | To do |
+| Payment reversals | Future | Correct a payment through a reversing journal entry | To do |
+
+## Release evidence
+
+The application was verified from a fresh clone with 37 passing tests. Docker Compose startup, the deployed health endpoint and OpenAPI availability were also checked.
+
+Stretch goals are deferred from the current delivery and remain in the backlog.
