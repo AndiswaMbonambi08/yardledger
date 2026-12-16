@@ -1,4 +1,5 @@
 # YardLedger
+[![YardLedger CI](https://github.com/AndiswaMbonambi08/yardledger/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AndiswaMbonambi08/yardledger/actions/workflows/ci.yml)
 
 A backend API for managing backyard rentals, monthly rent, electricity charges and payments.
 
