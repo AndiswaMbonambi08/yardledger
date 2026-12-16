@@ -221,6 +221,30 @@ Application verification:
 - [Architecture decisions](docs/decisions)
 - [AI use log](docs/ai-log.md)
 
+## Deposit settlement
+
+`POST /api/v1/leases/{leaseId}/deposit-settlement` calculates an itemised settlement for a lease that has reached its end date.
+
+The operator supplies the actual deposit held and any additional deductions. Outstanding rent and electricity charges are read from the ledger.
+
+The response includes:
+
+- The agreed deposit and actual deposit held.
+- Itemised outstanding charges and additional deductions.
+- Total deductions.
+- The refundable deposit amount.
+- Any remaining amount due.
+- Existing ledger credit.
+
+All monetary values are expressed in integer cents. Repeating the calculation does not modify the ledger.
+
+The endpoint calculates a settlement but does not transfer money or post a refund.
+
+### Proof
+
+- [Deposit settlement calculation tests](tests/YardLedger.Tests/Rentals/DepositSettlementTests.cs)
+- [Deposit settlement integration test](tests/YardLedger.Tests/Rentals/DepositSettlementEndpointTests.cs)
+
 ## Known limitations
 
 - A reading period is billed only if one lease covers the entire period.
@@ -232,4 +256,4 @@ Application verification:
 
 ## Remaining work
 
-Payment reversals, deposit settlement and arrears reminders remain future work.
+Payment reversals and arrears reminders remain future work.
