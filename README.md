@@ -85,6 +85,13 @@ All business endpoints under `/api/v1` require an `X-Api-Key` header. Enter the 
 
 Missing, incorrect or unconfigured credentials do not grant access. Keys must be kept outside Git. Hosted deployments must use HTTPS and configure `Security__ApiKey` through protected application settings.
 
+## Health checks
+
+- `GET /health` checks whether the API is running.
+- `GET /health/ready` checks PostgreSQL connectivity.
+- Readiness returns HTTP 503 if the database is unavailable.
+- Both endpoints are accessible without an API key.
+
 ## Run the tests
 
 With Docker Desktop running:
