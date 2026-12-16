@@ -5,6 +5,7 @@ using YardLedger.Api.Electricity;
 using YardLedger.Api.Errors;
 using YardLedger.Api.Payments;
 using YardLedger.Api.Rentals;
+using YardLedger.Api.Statements;
 using YardLedger.Infrastructure;
 using YardLedger.Infrastructure.Billing;
 
@@ -43,6 +44,7 @@ var api = app.MapGroup("/api/v1");
 api.MapRentalEndpoints();
 api.MapElectricityEndpoints();
 api.MapPaymentEndpoints();
+api.MapStatementEndpoints();
 api.MapPost("/billing-runs", (BillingRun run, CancellationToken ct) => run.RunAsync(ct));
 
 app.Run();
