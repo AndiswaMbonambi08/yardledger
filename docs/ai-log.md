@@ -23,9 +23,23 @@
 
 ## 16 December 2026
 
-\* Asked for: statements in JSON and PDF.
+* Asked for: statements in JSON and PDF.
 
-\* Kept: payments allocated to the oldest charge first, and a PDF written by hand with no package.
+* Kept: payments allocated to the oldest charge first, and a PDF written by hand with no package.
 
-\* Rejected or corrected: the database tests I got timed out when many started at once on my laptop. They were changed to copy one migrated template database and to run fewer classes at a time.
+* Rejected or corrected: the database tests I got timed out when many started at once on my laptop. They were changed to copy one migrated template database and to run fewer classes at a time.
 
+### Later on 16 December 2026
+
+- Asked for: Azure deployment, OpenAPI contract testing, PDF verification, fresh-clone verification and documentation updates.
+- Kept:
+  - Docker image publication through GitHub Actions and deployment to Azure App Service.
+  - A committed OpenAPI specification with an automated structural comparison.
+  - A wider PDF description column and regression coverage.
+  - An isolated Docker Compose project for fresh-clone verification.
+- Rejected or corrected:
+  - The initial Azure database creation command used the wrong database-name argument. I used `--name` instead.
+  - The first contract comparison included environment-specific server addresses and failed. The comparison was adjusted to exclude that field.
+  - Opening the PDF before reading its bytes caused a file-lock error. A later success message alone was not sufficient verification.
+  - The fresh-clone startup initially reused the original PostgreSQL volume. I isolated the verification environment rather than deleting existing data.
+- Verification: I ran the tests, checked the pull request results, inspected the API responses and reviewed the deployment output.

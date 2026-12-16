@@ -1,62 +1,203 @@
 # YardLedger
 
-Rent and electricity ledger API for backyard landlords.
+A backend API for managing backyard rentals, monthly rent, electricity charges and payments.
 
-## Run it
-1. Copy `.env.example` to `.env` and set a password.
-2. Run `docker compose up -d --build`. Database migrations run on start.
-3. Open http://localhost:8080/scalar
+Money movements are recorded in a double-entry ledger rather than maintained as a separate tenant balance.
 
-## Test it
-Docker must be running, because database tests use Testcontainers.
+## Technology
 
-`dotnet test YardLedger.slnx`
+- C# and .NET 10
+- ASP.NET Core Minimal APIs
+- Entity Framework Core and PostgreSQL 17
+- Docker Compose
+- xUnit and Testcontainers
+- OpenAPI and Scalar
+- GitHub Actions and GitHub Container Registry
+- Azure App Service and Azure Database for PostgreSQL
 
-## How it is organised
-- `src/YardLedger.Domain`: ledger, lease, import and tariff rules, with no database code
-- `src/YardLedger.Infrastructure`: EF Core, PostgreSQL, billing, imports and registrations
-- `src/YardLedger.Api`: endpoints, DTOs and error handling
-- `tests/YardLedger.Tests`: rule, API and database tests
+## Live demo
+
+- [API reference](https://yardledger-jrcby.azurewebsites.net/scalar)
+- [Health endpoint](https://yardledger-jrcby.azurewebsites.net/health)
+- [OpenAPI specification](https://yardledger-jrcby.azurewebsites.net/openapi/v1.json)
+
+This is a demonstration deployment using fictional data. Authentication is not implemented.
+
+## Run locally
+
+Requirements: Docker Desktop and the .NET 10 SDK for running tests.
+
+On a new installation, create a local environment file:
+
+```powershell
+Copy-Item .env.example .env
+$localPassword = [guid]::NewGuid().ToString("N") + "Aa1"
+"POSTGRES_PASSWORD=$localPassword" | Set-Content .env -Encoding ASCII
+```
+
+Start the application:
+
+```powershell
+docker compose up -d --build
+```
+
+Open:
+
+- http://localhost:8080/scalar
+- http://localhost:8080/health
+
+Database migrations run on startup.
+
+The `.env` file is ignored by Git. Keep the original password when reusing an existing PostgreSQL volume.
+
+For an isolated installation, use a different Compose project name:
+
+```powershell
+docker compose -p yardledger-fresh up -d --build
+```
+
+Stop any other application using port 8080 first.
+
+Stop the application with `docker compose stop`. Existing database volumes are retained.
+
+## Run the tests
+
+With Docker Desktop running:
+
+```powershell
+dotnet restore YardLedger.slnx --locked-mode
+dotnet test YardLedger.slnx
+```
+
+Integration tests use PostgreSQL through Testcontainers. Tests share a container but receive separate databases copied from a migrated template.
+
+## Project structure
+
+| Project | Responsibility |
+|---|---|
+| YardLedger.Domain | Ledger, payment allocation, rental and electricity business rules |
+| YardLedger.Infrastructure | Database persistence, migrations, billing and statement queries |
+| YardLedger.Api | HTTP endpoints, background billing and PDF statements |
+| YardLedger.Tests | Unit, integration and API contract tests |
+
+## Implemented functionality
+
+- Properties, units and leases
+- Prevention of overlapping leases
+- Monthly rent billing
+- Tariffs and electricity meter readings
+- Electricity billing across tariff changes
+- Double-entry journal entries
+- Bank CSV imports and duplicate protection
+- Manual review and assignment of unclear bank payments
+- Idempotent cash payments
+- Oldest-charge-first payment allocation
+- JSON and PDF statements
+- Hourly background billing
+- Versioned OpenAPI contract and automated drift detection
 
 ## API
-Under `/api/v1`: properties, units, leases, tariffs, meter readings, bank imports, cash payments, statements and billing runs. Errors are problem+json with a `correlationId`. Rent and electricity are also billed hourly in the background when run with Docker Compose.
 
-## The hard problem
-The ledger stays right through repeated or overlapping bank imports, repeated billing runs and tariff changes.
+Endpoints are grouped under `/api/v1`.
 
-## Proof
-| Claim | Test |
-|---|---|
-| Importing a file again, or an overlapping file, leaves balances unchanged | [BankImportTests](tests/YardLedger.Tests/Imports/BankImportTests.cs) |
-| Ten billing runs at once charge a month once | [RentBillingTests](tests/YardLedger.Tests/Billing/RentBillingTests.cs) |
-| A period crossing 1 July is charged at both tariffs, split by days | [ElectricityCalculatorTests](tests/YardLedger.Tests/Electricity/ElectricityCalculatorTests.cs) |
-| An unbalanced journal entry is refused | [JournalEntryTests](tests/YardLedger.Tests/Ledger/JournalEntryTests.cs) |
-| Two overlapping leases sent at once create only one | [RentalEndpointTests](tests/YardLedger.Tests/Rentals/RentalEndpointTests.cs) |
-| A meter reading that runs backwards is refused | [ElectricityEndpointTests](tests/YardLedger.Tests/Electricity/ElectricityEndpointTests.cs) |
-| Five billing runs at once charge rent and electricity once | [BillingRunTests](tests/YardLedger.Tests/Billing/BillingRunTests.cs) |
-| An unclear bank payment waits in the review queue and can be assigned to a lease once | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
-| A cash payment sent twice with the same Idempotency-Key is recorded once | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
-| A statement's closing balance equals the sum of the tenant's ledger entries | [StatementEndpointTests](tests/YardLedger.Tests/Statements/StatementEndpointTests.cs) |
-| Payments are shown against the oldest charge first, with the amount worked out by hand | [StatementBuilderTests](tests/YardLedger.Tests/Statements/StatementBuilderTests.cs) |
+The committed [OpenAPI specification](openapi/v1.json) describes the API. Scalar provides an interactive reference.
+
+The contract test compares the generated specification with the committed version, excluding environment-specific server addresses.
+
+Errors use Problem Details with a correlation ID.
+
+## Ledger and billing
+
+Amounts are stored as integer cents.
+
+Journal lines must sum to zero. Positive cents represent debits and negative cents represent credits.
+
+Database uniqueness constraints protect against duplicate monthly rent charges and repeated bank imports.
+
+Electricity usage and the first tariff block are shared by days when a reading period crosses a tariff change.
 
 ## Bank file format
-Send the CSV as the body of `POST /api/v1/bank-imports` with content type `text/csv`, up to 1 MB.
-`date,description,amount`, with dates as `yyyy-MM-dd` and amounts in rands. Money out is ignored. A payment whose lease is unclear goes to the review queue, shown by `GET /api/v1/bank-lines/review`, and is cleared with `POST /api/v1/bank-lines/{id}/assignment`.
+
+Send the CSV as the body of `POST /api/v1/bank-imports` with content type `text/csv`.
+
+Expected columns:
+
+```csv
+date,description,amount
+2026-12-01,DEMOREF,500.00
+```
+
+Dates use `yyyy-MM-dd` and amounts are in rand. Money out is ignored.
+
+Unclear payments are available through `GET /api/v1/bank-lines/review` and can be assigned using `POST /api/v1/bank-lines/{id}/assignment`.
 
 ## Cash payments
-`POST /api/v1/leases/{id}/cash-payments` needs an `Idempotency-Key` header holding a GUID. Sending the same request again returns the original result without recording a second payment.
+
+`POST /api/v1/leases/{id}/cash-payments` requires an `Idempotency-Key` header containing a GUID.
+
+Repeating the same request with the same key does not record another payment.
 
 ## Statements
-`GET /api/v1/leases/{id}/statement?from=2026-12-01&to=2026-12-31` returns JSON, and `statement.pdf` with the same query returns a PDF. A positive balance means the tenant owes money. Each charge shows how much of it has been paid, oldest charge first, and any overpayment is shown as a credit.
 
-The PDF is a plain one-font document written by the app, so it needs no package or font file. It is not styled.
+`GET /api/v1/leases/{id}/statement?from=2026-12-01&to=2026-12-31` returns JSON.
 
-## Decisions
-See [docs/decisions](docs/decisions).
+The corresponding `statement.pdf` endpoint returns a downloadable PDF.
+
+A positive balance means the tenant owes money. Charges show how much has been paid, oldest charge first. Overpayments are shown as credit.
+
+The PDF uses a plain fixed-width layout and requires no external PDF package or font file.
+
+## Proof of correctness
+
+| Behaviour | Automated proof |
+|---|---|
+| Repeated and overlapping bank imports do not duplicate payments | [BankImportTests](tests/YardLedger.Tests/Imports/BankImportTests.cs) |
+| Concurrent monthly billing does not duplicate rent | [RentBillingTests](tests/YardLedger.Tests/Billing/RentBillingTests.cs) |
+| A period crossing a tariff change is split correctly | [ElectricityCalculatorTests](tests/YardLedger.Tests/Electricity/ElectricityCalculatorTests.cs) |
+| Unbalanced journal entries are refused | [JournalEntryTests](tests/YardLedger.Tests/Ledger/JournalEntryTests.cs) |
+| Concurrent overlapping leases cannot both succeed | [RentalEndpointTests](tests/YardLedger.Tests/Rentals/RentalEndpointTests.cs) |
+| Backwards meter readings are refused | [ElectricityEndpointTests](tests/YardLedger.Tests/Electricity/ElectricityEndpointTests.cs) |
+| Concurrent billing runs do not duplicate rent and electricity charges | [BillingRunTests](tests/YardLedger.Tests/Billing/BillingRunTests.cs) |
+| Unclear payments can be assigned once and cash payments are idempotent | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
+| Statement balances reconcile with ledger entries | [StatementEndpointTests](tests/YardLedger.Tests/Statements/StatementEndpointTests.cs) |
+| Payments are allocated to the oldest charge first | [StatementBuilderTests](tests/YardLedger.Tests/Statements/StatementBuilderTests.cs) |
+| The generated API contract matches the committed contract | [OpenApiContractTests](tests/YardLedger.Tests/Contracts/OpenApiContractTests.cs) |
+
+## Delivery and verification
+
+Verified on 16 December 2026 at application revision `e711091`.
+
+- Fresh clone: build succeeded.
+- Automated tests: 37 passed, 0 failed, 0 skipped.
+- Isolated Docker Compose installation: healthy.
+- Local and deployed OpenAPI specifications expose the same 15 API paths.
+- GitHub Actions build, test and Docker build checks passed.
+- Container image published to GitHub Container Registry.
+- Azure deployment returned Healthy.
+- Live demonstration exercised rental creation, tariffs, readings, billing, payments and statements.
+
+Application verification:
+
+- [CI run](https://github.com/AndiswaMbonambi08/yardledger/actions/runs/49734829231)
+- [Image publication](https://github.com/AndiswaMbonambi08/yardledger/actions/runs/49735018897)
+
+## Documentation
+
+- [Product backlog](docs/planning/product-backlog.md)
+- [Sprint backlog](docs/planning/sprint-1-backlog.md)
+- [Standup log](docs/planning/standup-log.md)
+- [Architecture decisions](docs/decisions)
+- [AI use log](docs/ai-log.md)
 
 ## Known limitations
-- A period is only billed if one lease covers all of it, so take a meter reading when a tenant moves in.
-- A replaced or reset meter is not supported.
 
-## Not built yet
-Reversing a wrong payment, deposit settlement, arrears reminders, deployment, and the OpenAPI drift test.
+- A reading period is billed only if one lease covers the entire period.
+- Replaced or reset meters are not supported.
+- Tariff calculations assume usage is evenly distributed over the reading period.
+- Bank import fingerprints assume files contain complete days of transactions.
+- PDF statements use a simple layout and may shorten long descriptions.
+- Authentication and authorisation are not implemented.
+
+## Remaining work
+
+Payment reversals, deposit settlement and arrears reminders remain future work.
