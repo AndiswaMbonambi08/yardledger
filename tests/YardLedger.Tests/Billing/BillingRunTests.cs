@@ -23,8 +23,10 @@ public class BillingRunTests : IAsyncLifetime
         {
             host.UseSetting("ConnectionStrings:YardLedger", connection);
             host.UseSetting("Database:MigrateOnStartup", "true");
+            host.UseSetting("Security:ApiKey", TestApiKey.Value);
         });
         _client = _factory.CreateClient();
+        _client.DefaultRequestHeaders.Add("X-Api-Key", TestApiKey.Value);
 
         var property = new Property("Test yard", "1 Test Street");
         var unit = new Unit(property.Id, "Room 1");

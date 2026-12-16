@@ -22,6 +22,7 @@ services:
         condition: service_healthy
     environment:
       ConnectionStrings__YardLedger: Host=db;Database=yardledger;Username=yardledger;Password=${POSTGRES_PASSWORD}
+      Security__ApiKey: ${YARDLEDGER_API_KEY:?Set YARDLEDGER_API_KEY in .env}
       Database__MigrateOnStartup: "true"
       Billing__RunInBackground: "true"
     ports:

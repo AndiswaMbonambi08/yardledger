@@ -18,8 +18,10 @@ public class ElectricityEndpointTests : IAsyncLifetime
         {
             host.UseSetting("ConnectionStrings:YardLedger", connection);
             host.UseSetting("Database:MigrateOnStartup", "true");
+            host.UseSetting("Security:ApiKey", TestApiKey.Value);
         });
         _client = _factory.CreateClient();
+        _client.DefaultRequestHeaders.Add("X-Api-Key", TestApiKey.Value);
     }
 
     public async Task DisposeAsync() => await _factory.DisposeAsync();

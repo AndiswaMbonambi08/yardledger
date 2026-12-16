@@ -4,11 +4,6 @@
     "title": "YardLedger.Api | v1",
     "version": "1.0.0"
   },
-  "servers": [
-    {
-      "url": "http://yardledger-jrcby.azurewebsites.net/"
-    }
-  ],
   "paths": {
     "/api/v1/properties": {
       "post": {
@@ -1211,8 +1206,21 @@
           }
         }
       }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "description": "Operator API key.",
+        "name": "X-Api-Key",
+        "in": "header"
+      }
     }
   },
+  "security": [
+    {
+      "ApiKey": [ ]
+    }
+  ],
   "tags": [
     {
       "name": "RentalEndpoints"

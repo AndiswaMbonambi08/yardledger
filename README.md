@@ -22,18 +22,36 @@ Money movements are recorded in a double-entry ledger rather than maintained as 
 - [Health endpoint](https://yardledger-jrcby.azurewebsites.net/health)
 - [OpenAPI specification](https://yardledger-jrcby.azurewebsites.net/openapi/v1.json)
 
-This is a demonstration deployment using fictional data. Authentication is not implemented.
+This is a demonstration deployment using fictional data. Business endpoints require an operator API key. Health checks and API documentation remain publicly accessible.
 
 ## Run locally
 
 Requirements: Docker Desktop and the .NET 10 SDK for running tests.
 
-On a new installation, create a local environment file:
+Create your local environment file. Keep the existing PostgreSQL password when reusing a database volume:
 
 ```powershell
-Copy-Item .env.example .env
-$localPassword = [guid]::NewGuid().ToString("N") + "Aa1"
-"POSTGRES_PASSWORD=$localPassword" | Set-Content .env -Encoding ASCII
+if (-not (Test-Path .env)) {
+    $localPassword = [guid]::NewGuid().ToString("N") + "Aa1"
+    "POSTGRES_PASSWORD=$localPassword" | Set-Content .env -Encoding ASCII
+}
+
+if (-not (Select-String -Path .env -Pattern '^YARDLEDGER_API_KEY=[0-9a-fA-F]{64}$' -Quiet)) {
+    $bytes = New-Object byte[] 32
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($bytes)
+    $rng.Dispose()
+
+    $localApiKey = [BitConverter]::ToString($bytes).Replace("-", "")
+    $settings = @(Get-Content .env | Where-Object {
+        $_ -notmatch '^YARDLEDGER_API_KEY='
+    })
+
+    ($settings + "YARDLEDGER_API_KEY=$localApiKey") |
+        Set-Content .env -Encoding ASCII
+
+    Remove-Variable bytes, localApiKey, settings
+}
 ```
 
 Start the application:
@@ -60,6 +78,12 @@ docker compose -p yardledger-fresh up -d --build
 Stop any other application using port 8080 first.
 
 Stop the application with `docker compose stop`. Existing database volumes are retained.
+
+## API authentication
+
+All business endpoints under `/api/v1` require an `X-Api-Key` header. Enter the configured operator key in Scalar to execute requests.
+
+Missing, incorrect or unconfigured credentials do not grant access. Keys must be kept outside Git. Hosted deployments must use HTTPS and configure `Security__ApiKey` through protected application settings.
 
 ## Run the tests
 
@@ -197,7 +221,7 @@ Application verification:
 - Tariff calculations assume usage is evenly distributed over the reading period.
 - Bank import fingerprints assume files contain complete days of transactions.
 - PDF statements use a simple layout and may shorten long descriptions.
-- Authentication and authorisation are not implemented.
+- Authentication uses a single operator API key. Individual accounts, roles and landlord-level data isolation are not implemented.
 
 ## Remaining work
 

@@ -30,8 +30,10 @@ public class PaymentEndpointTests : IAsyncLifetime
         {
             host.UseSetting("ConnectionStrings:YardLedger", connection);
             host.UseSetting("Database:MigrateOnStartup", "true");
+            host.UseSetting("Security:ApiKey", TestApiKey.Value);
         });
         _client = _factory.CreateClient();
+        _client.DefaultRequestHeaders.Add("X-Api-Key", TestApiKey.Value);
 
         var property = await (await _client.PostAsJsonAsync("/api/v1/properties",
             new CreatePropertyRequest("Test yard", "1 Test Street"))).Content.ReadFromJsonAsync<PropertyResponse>();
