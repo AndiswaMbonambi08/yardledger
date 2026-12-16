@@ -43,3 +43,12 @@
   - Opening the PDF before reading its bytes caused a file-lock error. A later success message alone was not sufficient verification.
   - The fresh-clone startup initially reused the original PostgreSQL volume. I isolated the verification environment rather than deleting existing data.
 - Verification: I ran the tests, checked the pull request results, inspected the API responses and reviewed the deployment output.
+
+
+### API security
+
+- Asked for: protection of the publicly accessible business API.
+- Kept: operator API-key authentication, configuration-based credentials, OpenAPI security metadata and authentication tests.
+- Rejected or corrected:
+  - A full identity system was deferred because this demonstration has a single operator.
+  - Docker startup failures were not treated as business logic failures. Integration verification was moved to GitHub Actions rather than disabling tests.

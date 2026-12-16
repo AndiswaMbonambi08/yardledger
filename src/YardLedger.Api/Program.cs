@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using YardLedger.Api.Billing;
@@ -5,6 +6,7 @@ using YardLedger.Api.Electricity;
 using YardLedger.Api.Errors;
 using YardLedger.Api.Payments;
 using YardLedger.Api.Rentals;
+using YardLedger.Api.Security;
 using YardLedger.Api.Statements;
 using YardLedger.Infrastructure;
 using YardLedger.Infrastructure.Billing;
@@ -15,7 +17,14 @@ builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context =>
         context.ProblemDetails.Extensions["correlationId"] = context.HttpContext.TraceIdentifier);
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddAuthentication(ApiKeyHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, ApiKeyHandler>(
+        ApiKeyHandler.SchemeName, _ => { });
+
+builder.Services.AddAuthorization();
+
+builder.Services.AddOpenApi(options =>
+    options.AddDocumentTransformer<ApiKeyDocumentTransformer>());
 builder.Services.AddHealthChecks();
 builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("YardLedger")));
@@ -35,12 +44,14 @@ if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapHealthChecks("/health");
 
-var api = app.MapGroup("/api/v1");
+var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapRentalEndpoints();
 api.MapElectricityEndpoints();
 api.MapPaymentEndpoints();
