@@ -34,9 +34,13 @@ builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("YardLedger")));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<BillingRun>();
+builder.Services.AddScoped<ArrearsReminderRun>();
 
 if (builder.Configuration.GetValue<bool>("Billing:RunInBackground"))
     builder.Services.AddHostedService<BillingWorker>();
+
+if (builder.Configuration.GetValue<bool>("Arrears:RunInBackground"))
+    builder.Services.AddHostedService<ArrearsReminderWorker>();
 
 var app = builder.Build();
 
@@ -65,6 +69,7 @@ api.MapDepositSettlementEndpoints();
 api.MapElectricityEndpoints();
 api.MapPaymentEndpoints();
 api.MapStatementEndpoints();
+api.MapArrearsReminderEndpoints();
 api.MapPost("/billing-runs", (BillingRun run, CancellationToken ct) => run.RunAsync(ct));
 
 app.Run();

@@ -16,6 +16,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
     public DbSet<Property> Properties => Set<Property>();
     public DbSet<Unit> Units => Set<Unit>();
     public DbSet<Lease> Leases => Set<Lease>();
+    public DbSet<ArrearsReminder> ArrearsReminders => Set<ArrearsReminder>();
     public DbSet<Tariff> Tariffs => Set<Tariff>();
     public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
     public DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
@@ -26,6 +27,14 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
 
     protected override void OnModelCreating(ModelBuilder model)
     {
+        model.Entity<ArrearsReminder>(reminder =>
+        {
+            reminder.ToTable("arrears_reminders");
+            reminder.HasKey(x => new { x.LeaseId, x.Month });
+            reminder.HasOne<Lease>().WithMany()
+                .HasForeignKey(x => x.LeaseId);
+        });
+
         model.Entity<Property>(property =>
         {
             property.ToTable("properties");

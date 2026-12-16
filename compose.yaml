@@ -25,6 +25,7 @@ services:
       Security__ApiKey: ${YARDLEDGER_API_KEY:?Set YARDLEDGER_API_KEY in .env}
       Database__MigrateOnStartup: "true"
       Billing__RunInBackground: "true"
+      Arrears__RunInBackground: "true"
     ports:
       - "8080:8080"
 

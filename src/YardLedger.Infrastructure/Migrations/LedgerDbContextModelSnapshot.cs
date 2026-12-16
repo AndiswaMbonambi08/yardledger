@@ -22,6 +22,22 @@ namespace YardLedger.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("YardLedger.Domain.Billing.ArrearsReminder", b =>
+                {
+                    b.Property<Guid>("LeaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("QueuedOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("LeaseId", "Month");
+
+                    b.ToTable("arrears_reminders", (string)null);
+                });
+
             modelBuilder.Entity("YardLedger.Domain.Billing.BillingCharge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -319,6 +335,15 @@ namespace YardLedger.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("units", (string)null);
+                });
+
+            modelBuilder.Entity("YardLedger.Domain.Billing.ArrearsReminder", b =>
+                {
+                    b.HasOne("YardLedger.Domain.Rentals.Lease", null)
+                        .WithMany()
+                        .HasForeignKey("LeaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("YardLedger.Domain.Billing.BillingCharge", b =>

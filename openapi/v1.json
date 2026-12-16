@@ -614,6 +614,47 @@
         }
       }
     },
+    "/api/v1/arrears-reminders": {
+      "get": {
+        "tags": [
+          "ArrearsReminderEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArrearsReminderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/arrears-reminder-runs": {
+      "post": {
+        "tags": [
+          "ArrearsReminderEndpoints"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArrearsReminderRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/billing-runs": {
       "post": {
         "tags": [
@@ -636,6 +677,44 @@
   },
   "components": {
     "schemas": {
+      "ArrearsReminderResponse": {
+        "required": [
+          "leaseId",
+          "month",
+          "queuedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "leaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "queuedOn": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "ArrearsReminderRunResponse": {
+        "required": [
+          "queued"
+        ],
+        "type": "object",
+        "properties": {
+          "queued": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "AssignBankLineRequest": {
         "required": [
           "leaseId"
@@ -1433,6 +1512,9 @@
     },
     {
       "name": "StatementEndpoints"
+    },
+    {
+      "name": "ArrearsReminderEndpoints"
     },
     {
       "name": "YardLedger.Api"
