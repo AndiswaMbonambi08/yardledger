@@ -219,6 +219,49 @@
         }
       }
     },
+    "/api/v1/leases/{leaseId}/deposit-settlement": {
+      "post": {
+        "tags": [
+          "DepositSettlementEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "leaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositSettlementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DepositSettlementResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/v1/tariffs": {
       "post": {
         "tags": [
@@ -826,6 +869,160 @@
           }
         }
       },
+      "DepositDeductionRequest": {
+        "required": [
+          "description",
+          "amountCents"
+        ],
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "amountCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "DepositDeductionResponse": {
+        "required": [
+          "source",
+          "description",
+          "amountCents"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amountCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "DepositSettlementRequest": {
+        "required": [
+          "depositHeldCents",
+          "deductions"
+        ],
+        "type": "object",
+        "properties": {
+          "depositHeldCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "deductions": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/DepositDeductionRequest"
+            }
+          }
+        }
+      },
+      "DepositSettlementResponse": {
+        "required": [
+          "leaseId",
+          "endDate",
+          "asOf",
+          "agreedDepositCents",
+          "depositHeldCents",
+          "deductions",
+          "totalDeductionsCents",
+          "refundCents",
+          "remainingDueCents",
+          "ledgerCreditCents"
+        ],
+        "type": "object",
+        "properties": {
+          "leaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "agreedDepositCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "depositHeldCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "deductions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepositDeductionResponse"
+            }
+          },
+          "totalDeductionsCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "refundCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "remainingDueCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "ledgerCreditCents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "ImportResult": {
         "required": [
           "matched",
@@ -1224,6 +1421,9 @@
   "tags": [
     {
       "name": "RentalEndpoints"
+    },
+    {
+      "name": "DepositSettlementEndpoints"
     },
     {
       "name": "ElectricityEndpoints"

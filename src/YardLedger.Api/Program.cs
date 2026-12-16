@@ -61,6 +61,7 @@ app.MapHealthChecks("/health/ready");
 
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapRentalEndpoints();
+api.MapDepositSettlementEndpoints();
 api.MapElectricityEndpoints();
 api.MapPaymentEndpoints();
 api.MapStatementEndpoints();
