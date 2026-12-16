@@ -138,3 +138,53 @@
 
 \* Implement deposit settlement and arrears reminders.
 
+
+
+#### Updated on 16 December 2026.
+
+
+
+| Epic | Stories, in priority order | Priority | Status |
+
+|---|---|---|---|
+
+| Correct ledger | Monthly rent, safe bank imports, tariff split, oldest charge first | Must | Implemented; automated tests passing |
+
+| Rentals | Properties, units, leases, tariffs, meter readings | Must | Implemented; automated tests passing |
+
+| Money in | Bank upload, cash payments, review queue | Must | Implemented; automated tests passing |
+
+| Statements | JSON and PDF statements | Must | Implemented; automated tests passing |
+
+| Delivery | Deployment, OpenAPI drift test | Must | To do |
+
+| Stretch | Deposit settlement, arrears reminders | Could | To do |
+
+
+
+## Progress notes
+
+
+
+### Statements
+
+
+
+\* Statements are available as JSON and PDF for any date range.
+
+\* The closing balance equals the sum of the tenant's ledger entries.
+
+\* Payments are applied to the oldest charge first, and overpayments show as a credit.
+
+
+
+### Remaining work
+
+
+
+\* Deploy the application.
+
+\* Add the OpenAPI drift test.
+
+\* Implement deposit settlement and arrears reminders.
+

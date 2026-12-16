@@ -19,7 +19,7 @@ Docker must be running, because database tests use Testcontainers.
 - `tests/YardLedger.Tests`: rule, API and database tests
 
 ## API
-Under `/api/v1`: properties, units, leases, tariffs, meter readings, bank imports, cash payments and billing runs. Errors are problem+json with a `correlationId`. Rent and electricity are also billed hourly in the background when run with Docker Compose.
+Under `/api/v1`: properties, units, leases, tariffs, meter readings, bank imports, cash payments, statements and billing runs. Errors are problem+json with a `correlationId`. Rent and electricity are also billed hourly in the background when run with Docker Compose.
 
 ## The hard problem
 The ledger stays right through repeated or overlapping bank imports, repeated billing runs and tariff changes.
@@ -36,6 +36,8 @@ The ledger stays right through repeated or overlapping bank imports, repeated bi
 | Five billing runs at once charge rent and electricity once | [BillingRunTests](tests/YardLedger.Tests/Billing/BillingRunTests.cs) |
 | An unclear bank payment waits in the review queue and can be assigned to a lease once | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
 | A cash payment sent twice with the same Idempotency-Key is recorded once | [PaymentEndpointTests](tests/YardLedger.Tests/Payments/PaymentEndpointTests.cs) |
+| A statement's closing balance equals the sum of the tenant's ledger entries | [StatementEndpointTests](tests/YardLedger.Tests/Statements/StatementEndpointTests.cs) |
+| Payments are shown against the oldest charge first, with the amount worked out by hand | [StatementBuilderTests](tests/YardLedger.Tests/Statements/StatementBuilderTests.cs) |
 
 ## Bank file format
 Send the CSV as the body of `POST /api/v1/bank-imports` with content type `text/csv`, up to 1 MB.
@@ -43,6 +45,11 @@ Send the CSV as the body of `POST /api/v1/bank-imports` with content type `text/
 
 ## Cash payments
 `POST /api/v1/leases/{id}/cash-payments` needs an `Idempotency-Key` header holding a GUID. Sending the same request again returns the original result without recording a second payment.
+
+## Statements
+`GET /api/v1/leases/{id}/statement?from=2026-12-01&to=2026-12-31` returns JSON, and `statement.pdf` with the same query returns a PDF. A positive balance means the tenant owes money. Each charge shows how much of it has been paid, oldest charge first, and any overpayment is shown as a credit.
+
+The PDF is a plain one-font document written by the app, so it needs no package or font file. It is not styled.
 
 ## Decisions
 See [docs/decisions](docs/decisions).
@@ -52,4 +59,4 @@ See [docs/decisions](docs/decisions).
 - A replaced or reset meter is not supported.
 
 ## Not built yet
-Statements, reversing a wrong payment, deployment, and the OpenAPI drift test.
+Reversing a wrong payment, deposit settlement, arrears reminders, deployment, and the OpenAPI drift test.

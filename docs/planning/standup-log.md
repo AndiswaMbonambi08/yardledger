@@ -2,11 +2,15 @@
 
 Entries for 12 and 13 December were written afterwards from the commit history.
 
+
+
 ## 12 December
 
 * Done: project setup, double-entry ledger and monthly billing.
 * Blockers: Docker was not running, and port 8080 was in use.
 * Resolution: stopped the RondiTrack containers and kept YardLedger on port 8080.
+
+
 
 ## 13 December
 
@@ -14,6 +18,8 @@ Entries for 12 and 13 December were written afterwards from the commit history.
 * Database migrations added for bank imports and related functionality.
 * Blocker: a commit landed on local main.
 * Resolution: moved the work to the feature branch before pushing.
+
+
 
 ## 14 December
 
@@ -32,9 +38,21 @@ Entries for 12 and 13 December were written afterwards from the commit history.
   * Statements.
 * Blockers: none recorded in the supplied test output.
 
+
+
 ## 15 December
 
 * Done: electricity charges posted to the ledger and an hourly billing run. 23 tests passed.
 * Blockers: none.
 * Next: deployment, payments and statements.
+
+
+
+## 16 December 2026
+
+\* Done: JSON and PDF statements. 35 tests passed.
+
+\* Blockers: three database tests timed out when many started at once. Fixed with a shared template database.
+
+\* Next: deployment, OpenAPI drift test, then the stretch goals.
 
