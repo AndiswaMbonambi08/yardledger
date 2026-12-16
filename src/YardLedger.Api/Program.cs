@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using YardLedger.Api.Billing;
 using YardLedger.Api.Electricity;
 using YardLedger.Api.Errors;
+using YardLedger.Api.Health;
 using YardLedger.Api.Payments;
 using YardLedger.Api.Rentals;
 using YardLedger.Api.Security;
@@ -25,7 +27,9 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<ApiKeyDocumentTransformer>());
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>(
+        "database", timeout: TimeSpan.FromSeconds(10));
 builder.Services.AddDbContext<LedgerDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("YardLedger")));
 builder.Services.AddSingleton(TimeProvider.System);
@@ -49,7 +53,11 @@ app.UseAuthorization();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+app.MapHealthChecks("/health/ready");
 
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapRentalEndpoints();
