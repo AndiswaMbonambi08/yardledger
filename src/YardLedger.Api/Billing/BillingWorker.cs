@@ -17,7 +17,7 @@ public sealed class BillingWorker(IServiceScopeFactory scopes, ILogger<BillingWo
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogError(ex, "Billing run failed");
+                logger.LogError("Billing run failed.");
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
