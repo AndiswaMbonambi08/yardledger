@@ -1,4 +1,4 @@
-# 006: Protecting business endpoints
+# API security
 
 **Decision:** Require an operator API key for every business endpoint.
 
