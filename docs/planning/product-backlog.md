@@ -1,6 +1,6 @@
 # Product backlog
 
-Last updated: 16 December 2026
+Last updated: 17 December 2026
 
 ## Product goal
 
@@ -25,12 +25,14 @@ The priority is financial correctness, repeatable billing and traceable tenant b
 | Statements | Must have | JSON and PDF statements show balances and oldest-charge-first allocation | Done |
 | API contract | Must have | Commit the OpenAPI specification and detect contract drift in CI | Done |
 | Deployment | Must have | Provide a working deployed API and a successful health response | Done |
-| Deposit settlement | Stretch | Produce an itemised settlement with automated tests | To do |
-| Arrears reminders | Stretch | Queue reminders without exposing financial amounts in logs | To do |
+| Deposit settlement | Stretch | Produce an itemised settlement with automated tests | Done |
+| Arrears reminders | Stretch | Queue reminders without exposing financial amounts in logs | Done |
+| API security | Additional | Reject missing and invalid operator API keys | Done |
+| Database readiness | Additional | Return 503 if PostgreSQL is unavailable | Done |
 | Payment reversals | Future | Correct a payment through a reversing journal entry | To do |
 
 ## Release evidence
 
 The application was verified from a fresh clone with 37 passing tests. Docker Compose startup, the deployed health endpoint and OpenAPI availability were also checked.
 
-Stretch goals are deferred from the current delivery and remain in the backlog.
+Both stretch goals were subsequently completed. Final CI passed all 49 tests, and the deployed API exposed 18 paths with healthy liveness and readiness checks.

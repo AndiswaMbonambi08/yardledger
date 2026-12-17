@@ -2,7 +2,7 @@
 
 **Sprint:** 12-17 December 2026
 
-**Last updated:** 16 December 2026
+**Last updated:** 17 December 2026
 
 ## Sprint goal
 
@@ -20,13 +20,14 @@ Deliver a working rental ledger API with reliable billing, payment handling and 
 | Deployment | Hosted API is accessible and healthy | Done |
 | Payment handling | Cash payments and unclear bank payments are handled without duplication | Done |
 | Statements | JSON and PDF statements reconcile with the ledger | Done |
-| Deposit settlement | Itemised settlement with automated tests | Deferred - stretch |
-| Arrears reminders | Reminders queued without logging financial amounts | Deferred - stretch |
+| Deposit settlement | Itemised settlement with automated tests | Done |
+| Arrears reminders | Reminders queued without logging financial amounts | Done |
 | OpenAPI contract | Committed specification checked for drift in CI | Done |
 
 ## Verification
 
-- 37 automated tests passed.
+- Earlier fresh-clone verification: 37 automated tests passed.
+- Final CI: 49 automated tests passed.
 - No failed or skipped tests.
 - Fresh clone built and ran successfully using an isolated Docker Compose project.
 - CI build, test and Docker image checks passed.
@@ -39,4 +40,4 @@ Deliver a working rental ledger API with reliable billing, payment handling and 
 - Review and merge the final documentation.
 - Prepare and rehearse the demonstration.
 
-Stretch goals remain available for future implementation.
+Both stretch goals are complete. No further development is required for submission.

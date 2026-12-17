@@ -52,3 +52,18 @@
 - Rejected or corrected:
   - A full identity system was deferred because this demonstration has a single operator.
   - Docker startup failures were not treated as business logic failures. Integration verification was moved to GitHub Actions rather than disabling tests.
+
+
+## 17 December 2026
+
+- Asked for: database readiness checks, deposit settlement, background arrears reminders and final deployment verification.
+- Kept:
+  - Separate liveness and database readiness endpoints.
+  - Deposit calculations using the existing ledger without posting an unverified refund.
+  - A persistent reminder queue with a unique lease-and-month key.
+  - Reminder records without financial amounts.
+  - Integration tests and regenerated OpenAPI contracts.
+- Rejected or corrected:
+  - Deploying only through the moving latest image tag did not expose the new readiness route. I deployed the exact commit-specific image instead.
+  - Docker infrastructure failures were not treated as application assertion failures. The affected tests were rerun rather than removed.
+- Verification: I ran the targeted tests, checked GitHub CI, reviewed the migrations and verified the deployed application.

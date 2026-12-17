@@ -20,6 +20,7 @@ Money movements are recorded in a double-entry ledger rather than maintained as 
 
 - [API reference](https://yardledger-jrcby.azurewebsites.net/scalar)
 - [Health endpoint](https://yardledger-jrcby.azurewebsites.net/health)
+- [Database readiness](https://yardledger-jrcby.azurewebsites.net/health/ready)
 - [OpenAPI specification](https://yardledger-jrcby.azurewebsites.net/openapi/v1.json)
 
 This is a demonstration deployment using fictional data. Business endpoints require an operator API key. Health checks and API documentation remain publicly accessible.
@@ -127,6 +128,10 @@ Integration tests use PostgreSQL through Testcontainers. Tests share a container
 - JSON and PDF statements
 - Hourly background billing
 - Versioned OpenAPI contract and automated drift detection
+- Operator API-key authentication
+- Database readiness checks
+- Itemised deposit settlements
+- Persistent background arrears reminders
 
 ## API
 
@@ -197,21 +202,21 @@ The PDF uses a plain fixed-width layout and requires no external PDF package or 
 
 ## Delivery and verification
 
-Verified on 16 December 2026 at application revision `e711091`.
+Final application revision: `e0da7ad`, verified on 17 December 2026.
 
-- Fresh clone: build succeeded.
-- Automated tests: 37 passed, 0 failed, 0 skipped.
-- Isolated Docker Compose installation: healthy.
-- Local and deployed OpenAPI specifications expose the same 15 API paths.
-- GitHub Actions build, test and Docker build checks passed.
-- Container image published to GitHub Container Registry.
-- Azure deployment returned Healthy.
-- Live demonstration exercised rental creation, tariffs, readings, billing, payments and statements.
+- Automated tests: 49 passed, 0 failed, 0 skipped.
+- GitHub Actions build, test and Docker image checks passed.
+- The commit-specific container image was published to GitHub Container Registry and deployed to Azure.
+- Both `/health` and `/health/ready` returned Healthy.
+- The deployed OpenAPI specification contains 18 business API paths.
+- Both stretch goals were implemented and tested.
+
+Earlier release verification on 16 December included a fresh-clone build, 37 passing tests, isolated Docker Compose startup and a live demonstration using fictional rental and payment data.
 
 Application verification:
 
-- [CI run](https://github.com/AndiswaMbonambi08/yardledger/actions/runs/49734829231)
-- [Image publication](https://github.com/AndiswaMbonambi08/yardledger/actions/runs/49735018897)
+- [Final CI run](https://github.com/AndiswaMbonambi08/yardledger/actions/runs/49934023061)
+- [Final image publication](https://github.com/AndiswaMbonambi08/yardledger/actions/runs/49934230494)
 
 ## Documentation
 
@@ -220,6 +225,7 @@ Application verification:
 - [Standup log](docs/planning/standup-log.md)
 - [Architecture decisions](docs/decisions)
 - [AI use log](docs/ai-log.md)
+- [API security](docs/security.md)
 
 ## Deposit settlement
 

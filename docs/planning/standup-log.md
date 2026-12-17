@@ -73,3 +73,21 @@ Entries for 12 and 13 December were written afterwards from the commit history.
 - Next:
   - Final documentation review and submission preparation.
   - Stretch goals remain deferred.
+
+
+## 17 December 2026
+
+- Done:
+  - Completed API-key authentication and authorization.
+  - Added PostgreSQL liveness and readiness separation.
+  - Implemented itemised deposit settlements.
+  - Implemented the persistent monthly arrears reminder queue.
+  - Merged the security, health check and stretch-goal pull requests.
+  - Verified final CI: 49 tests passed, 0 failed, 0 skipped.
+  - Deployed the commit-specific container image to Azure.
+  - Verified both health endpoints and all 18 documented API paths.
+- Blockers and resolutions:
+  - Local Docker availability temporarily prevented some integration tests from running. Tests were rerun when Docker was available.
+  - Azure initially served a previous image. Deploying the commit-specific image resolved the missing readiness route.
+- Next:
+  - Complete documentation, submit the project links and rehearse the presentation.
